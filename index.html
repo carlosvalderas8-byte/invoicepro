@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>InvoicePro - Free Invoice Generator Online | Create Invoices in Seconds</title>
+<meta name="description" content="Free professional invoice generator. Create, customize and download PDF invoices. No registration, no limits. Used worldwide by freelancers and small businesses.">
+<meta name="keywords" content="free invoice generator, invoice online, create invoice, billing software, invoice maker, freelance invoice">
+<meta name="robots" content="index, follow">
+<meta property="og:title" content="InvoicePro - Free Invoice Generator">
+<meta property="og:description" content="Create professional invoices in seconds. 100% free, no registration.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"InvoicePro","description":"Free invoice generator for freelancers worldwide","applicationCategory":"BusinessApplication","operatingSystem":"All","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+<style>
+*{font-family:'Inter',sans-serif;margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+.btn-primary{background:#6366f1;color:white;padding:12px 32px;border-radius:12px;font-weight:600;transition:all 0.2s;cursor:pointer;border:none}
+.btn-primary:hover{background:#4f46e5;transform:translateY(-1px);box-shadow:0 8px 24px rgba(99,102,241,0.3)}
+.gradient-header{background:linear-gradient(135deg,#6366f1 0%,#8b5cf6 100%)}
+.input-field{border:2px solid #e2e8f0;border-radius:10px;padding:10px 14px;transition:all 0.2s;width:100%;font-size:14px}
+.input-field:focus{border-color:#6366f1;outline:none;box-shadow:0 0 0 3px rgba(99,102,241,0.12)}
+@media print{.no-print{display:none!important}}
+.toast{position:fixed;bottom:24px;right:24px;background:#1e293b;color:white;padding:16px 24px;border-radius:12px;z-index:999;font-weight:500;animation:slideUp 0.3s ease;max-width:360px;font-size:14px}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.share-bar{position:fixed;bottom:0;left:0;right:0;background:white;padding:10px 16px;box-shadow:0 -4px 20px rgba(0,0,0,0.1);z-index:50;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;border-top:1px solid #e2e8f0}
+.share-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:10px;font-weight:500;font-size:12px;transition:all 0.2s;cursor:pointer;border:none}
+.lang-btn{padding:5px 12px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s;border:2px solid transparent}
+.lang-btn.active{background:white;border-color:#6366f1;color:#6366f1}
+.lang-btn:not(.active){background:rgba(255,255,255,0.15);color:white;border-color:transparent}
+.cur-select{border:2px solid #e2e8f0;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:500;background:white}
+</style>
+</head>
+<body class="bg-slate-50 min-h-screen pb-20">
+<div id="app">
+<!-- Share Bar -->
+<div class="share-bar no-print">
+<span class="text-[10px] text-slate-400 font-medium self-center">{{ t('share') }}:</span>
+<button @click="shareWA" class="share-btn bg-green-50 text-green-600 hover:bg-green-100 text-xs">📱 WhatsApp</button>
+<button @click="shareTG" class="share-btn bg-blue-50 text-blue-600 hover:bg-blue-100 text-xs">✈️ Telegram</button>
+<button @click="shareTW" class="share-btn bg-sky-50 text-sky-600 hover:bg-sky-100 text-xs">𝕏</button>
+<button @click="shareFB" class="share-btn bg-indigo-50 text-indigo-600 hover:bg-indigo-100 text-xs">f</button>
+<button @click="shareNative" class="share-btn bg-slate-100 text-slate-600 hover:bg-slate-200 text-xs">📤 {{ t('share') }}</button>
+</div>
+
+<nav class="bg-white/80 backdrop-blur-md border-b border-slate-200/60 sticky top-0 z-40 no-print">
+<div class="max-w-6xl mx-auto px-6 py-3.5 flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold text-xs">IP</div>
+<span class="text-lg font-bold text-slate-800">InvoicePro</span>
+</div>
+<div class="flex items-center gap-3">
+<select v-model="currency" class="cur-select text-xs">
+<option v-for="c in currencies" :key="c.code" :value="c.code">{{ c.symbol }} {{ c.code }}</option>
+</select>
+<button @click="lang='es'" :class="['lang-btn text-xs', lang==='es'?'active':'']">ES</button>
+<button @click="lang='en'" :class="['lang-btn text-xs', lang==='en'?'active':'']">EN</button>
+<a href="#support" class="btn-primary text-xs !px-3 !py-2">❤️ {{ t('donate') }}</a>
+</div>
+</div>
+</nav>
+
+<section class="gradient-header text-white no-print">
+<div class="max-w-6xl mx-auto px-6 py-12 md:py-16 text-center">
+<h1 class="text-3xl md:text-5xl font-extrabold mb-4">{{ t('hero_title') }}</h1>
+<p class="text-indigo-100 text-base md:text-lg max-w-3xl mx-auto mb-6">{{ t('hero_sub') }}</p>
+<div class="flex flex-wrap justify-center gap-3 mb-8">
+<button @click="scrollTo('creator')" class="bg-white text-indigo-600 font-bold px-8 py-3.5 rounded-xl hover:bg-indigo-50 transition shadow-lg">{{ t('create_btn') }} →</button>
+<button @click="shareWA" class="bg-indigo-500/30 border border-indigo-300/40 font-semibold px-6 py-3.5 rounded-xl hover:bg-indigo-500/40 transition text-sm">📱 {{ t('share') }}</button>
+</div>
+<div class="flex justify-center gap-4 md:gap-10 text-sm flex-wrap">
+<span>✦ {{ t('no_register') }}</span>
+<span>✦ {{ t('pdf_download') }}</span>
+<span>✦ {{ t('unlimited') }}</span>
+<span>✦ {{ t('free') }}</span>
+</div>
+</div>
+</section>
+
+<section id="creator" class="max-w-6xl mx-auto px-6 py-10">
+<div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+<div class="lg:col-span-3">
+<div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+<div class="flex items-center justify-between mb-6">
+<h2 class="text-xl font-bold text-slate-800">{{ t('create_invoice') }}</h2>
+<span class="text-xs bg-indigo-50 text-indigo-600 px-3 py-1 rounded-full font-semibold">{{ t('free_tag') }}</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+<div>
+<h3 class="font-semibold text-slate-700 mb-2 text-sm">{{ t('from') }}</h3>
+<div class="space-y-2.5">
+<input v-model="inv.from.name" class="input-field text-sm" :placeholder="t('your_name')">
+<input v-model="inv.from.email" class="input-field text-sm" placeholder="you@email.com">
+</div>
+</div>
+<div>
+<h3 class="font-semibold text-slate-700 mb-2 text-sm">{{ t('to') }}</h3>
+<div class="space-y-2.5">
+<input v-model="inv.to.name" class="input-field text-sm" :placeholder="t('client_name')">
+<input v-model="inv.to.email" class="input-field text-sm" placeholder="client@email.com">
+</div>
+</div>
+</div>
+<div class="grid grid-cols-3 gap-3 mb-6">
+<div><label class="text-xs font-medium text-slate-600 mb-1 block">{{ t('number') }}</label><input v-model="inv.number" class="input-field text-sm" placeholder="INV-001"></div>
+<div><label class="text-xs font-medium text-slate-600 mb-1 block">{{ t('date') }}</label><input type="date" v-model="inv.date" class="input-field text-sm"></div>
+<div><label class="text-xs font-medium text-slate-600 mb-1 block">{{ t('due') }}</label><input type="date" v-model="inv.dueDate" class="input-field text-sm"></div>
+</div>
+<div class="mb-6">
+<div class="flex items-center justify-between mb-3">
+<h3 class="font-semibold text-slate-700 text-sm">{{ t('items') }}</h3>
+<button @click="addItem" class="text-xs text-indigo-600 hover:text-indigo-800 font-medium">+ {{ t('add_line') }}</button>
+</div>
+<div class="space-y-2">
+<div v-for="(item,i) in inv.items" :key="i" class="flex items-center gap-2 p-2.5 bg-slate-50 rounded-xl">
+<div class="flex-1 min-w-0"><input v-model="item.desc" class="input-field text-xs" :placeholder="t('item_desc')"></div>
+<div class="w-14"><input type="number" v-model.number="item.qty" min="1" class="input-field text-xs text-center" placeholder="1"></div>
+<div class="w-20"><input type="number" v-model.number="item.price" min="0" step="0.01" class="input-field text-xs text-center" placeholder="0"></div>
+<div class="w-16 text-right font-medium text-slate-700 text-xs">{{ fmt(item.qty*item.price) }}</div>
+<button @click="removeItem(i)" class="text-red-400 hover:text-red-600 text-base font-bold flex-shrink-0">✕</button>
+</div>
+</div>
+</div>
+<div class="border-t pt-5 border-slate-200">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<div>
+<label class="text-xs font-medium text-slate-600 mb-1 block">{{ t('notes') }}</label>
+<textarea v-model="inv.notes" class="input-field h-20 text-sm resize-none" :placeholder="t('notes_placeholder')"></textarea>
+</div>
+<div class="space-y-1.5 text-sm">
+<div class="flex justify-between"><span class="text-slate-500">{{ t('subtotal') }}</span><span class="font-medium">{{ fmt(subtotal) }}</span></div>
+<div class="flex justify-between items-center"><span class="text-slate-500">{{ t('tax') }} (%)</span><input type="number" v-model.number="inv.tax" min="0" max="100" class="input-field w-16 text-sm text-center"></div>
+<div class="flex justify-between"><span class="text-slate-500">{{ t('tax_amount') }}</span><span class="font-medium">{{ fmt(taxAmt) }}</span></div>
+<div class="flex justify-between items-center"><span class="text-slate-500">{{ t('discount') }} (%)</span><input type="number" v-model.number="inv.disc" min="0" max="100" class="input-field w-16 text-sm text-center"></div>
+<div class="flex justify-between"><span class="text-slate-500">{{ t('discount_amount') }}</span><span class="font-medium text-green-600">-{{ fmt(discAmt) }}</span></div>
+<div class="flex justify-between text-lg font-bold pt-2 border-t"><span>{{ t('total') }}</span><span class="text-indigo-600">{{ fmt(total) }}</span></div>
+</div>
+</div>
+</div>
+<div class="flex flex-wrap gap-3 mt-6 pt-5 border-t border-slate-200">
+<button @click="shareWA" class="bg-green-500 text-white text-sm font-semibold px-5 py-2.5 rounded-xl hover:bg-green-600 transition">📱 {{ t('share_whatsapp') }}</button>
+<button @click="previewPdf" class="btn-primary text-sm">📄 {{ t('preview') }}</button>
+<button @click="resetAll" class="text-slate-500 hover:text-slate-700 text-xs font-medium px-3">{{ t('reset') }}</button>
+</div>
+</div>
+</div>
+
+<div class="lg:col-span-2 space-y-4">
+<div class="bg-white rounded-2xl shadow-lg p-5">
+<h3 class="font-semibold text-slate-700 text-sm mb-3">{{ t('live_preview') }}</h3>
+<div class="bg-white rounded-xl border p-3 text-xs">
+<div class="flex justify-between items-start mb-2">
+<div><p class="font-semibold text-slate-800">{{ inv.from.name || t('your_company') }}</p><p class="text-slate-400">{{ inv.from.email || 'email' }}</p></div>
+<div class="text-right"><p class="font-bold text-slate-800">{{ inv.number }}</p><p class="text-slate-400">{{ inv.date }}</p></div>
+</div>
+<div class="border-t pt-2">
+<div v-for="item in inv.items.slice(0,3)" :key="item.id" class="flex justify-between py-0.5"><span class="text-slate-600 truncate max-w-[80px]">{{ item.desc || 'Item' }}</span><span class="font-medium">{{ fmt(item.qty*item.price) }}</span></div>
+<div v-if="inv.items.length>3" class="text-slate-400 text-center py-0.5">+{{ inv.items.length-3 }} more</div>
+</div>
+<div class="border-t pt-2 flex justify-between font-bold text-indigo-600">{{ fmt(total) }}</div>
+</div>
+</div>
+
+<div class="bg-gradient-to-br from-indigo-50 to-purple-50 rounded-2xl p-5 text-center border border-indigo-100">
+<p class="text-xs text-slate-500 mb-3">🌍 {{ t('used_worldwide') }}</p>
+</div>
+
+<div id="support" class="bg-white rounded-2xl border-2 border-dashed border-yellow-200 p-5 text-center">
+<div class="text-2xl mb-2">☕</div>
+<h3 class="font-semibold text-slate-700 text-sm mb-1">{{ t('support_title') }}</h3>
+<p class="text-xs text-slate-500 mb-3">{{ t('support_text') }}</p>
+<a :href="paypalLink" target="_blank" class="inline-flex items-center gap-2 bg-[#0070ba] text-white text-sm font-semibold px-6 py-3 rounded-xl hover:bg-[#005ea6] transition shadow-md">❤️ {{ t('donate_paypal') }}</a>
+</div>
+
+<div class="text-center">
+<button @click="shareWA" class="text-indigo-600 text-xs font-medium hover:text-indigo-800 transition">📱 {{ t('invite_friend') }}</button>
+</div>
+</div>
+</div>
+</section>
+
+<!-- Preview Modal -->
+<div v-if="showPreview" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-[60] flex items-start justify-center p-4 pt-10 no-print overflow-y-auto" @click.self="showPreview=false">
+<div class="bg-white rounded-2xl w-full max-w-4xl shadow-2xl">
+<div class="sticky top-0 bg-white border-b rounded-t-2xl px-6 py-4 flex items-center justify-between">
+<h3 class="font-semibold text-slate-700">📄 {{ t('invoice') }}</h3>
+<div class="flex gap-2">
+<button @click="shareWA" class="bg-green-500 text-white text-xs font-semibold px-3 py-2 rounded-xl">📱 WhatsApp</button>
+<button @click="printInvoice" class="btn-primary text-xs !px-3 !py-2">🖨️ PDF</button>
+<button @click="showPreview=false" class="bg-slate-100 text-slate-600 text-xs font-semibold px-3 py-2 rounded-xl">✕</button>
+</div>
+</div>
+<div class="p-6" id="invoiceFull">
+<div class="max-w-[210mm] mx-auto bg-white">
+<div class="flex justify-between items-start mb-8">
+<div><div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold mb-3">IP</div>
+<h2 class="text-xl font-bold text-slate-800">{{ inv.from.name || t('your_company') }}</h2><p class="text-slate-500 text-sm">{{ inv.from.email }}</p></div>
+<div class="text-right"><h1 class="text-2xl font-extrabold text-indigo-600 mb-1">{{ lang==='es'?'FACTURA':'INVOICE' }}</h1>
+<p class="text-slate-700 font-semibold">{{ inv.number }}</p><p class="text-slate-500 text-xs">{{ t('date') }}: {{ inv.date }} · {{ t('due') }}: {{ inv.dueDate }}</p></div>
+</div>
+<div class="mb-8 p-5 bg-slate-50 rounded-2xl">
+<h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">{{ t('bill_to') }}</h3>
+<p class="text-lg font-semibold text-slate-800">{{ inv.to.name || t('client_name') }}</p><p class="text-slate-500 text-sm">{{ inv.to.email }}</p></div>
+<table class="w-full mb-6">
+<thead><tr class="border-b-2 border-slate-200">
+<th class="text-left py-2 text-xs font-semibold text-slate-500 uppercase">{{ t('item_desc_label') }}</th>
+<th class="text-center py-2 text-xs font-semibold text-slate-500 uppercase">{{ t('qty_label') }}</th>
+<th class="text-right py-2 text-xs font-semibold text-slate-500 uppercase">{{ t('price_label') }}</th>
+<th class="text-right py-2 text-xs font-semibold text-slate-500 uppercase">{{ t('total_label') }}</th>
+</tr></thead>
+<tbody>
+<tr v-for="(item,i) in inv.items" :key="i" class="border-b border-slate-50">
+<td class="py-3 text-sm font-medium text-slate-800">{{ item.desc || '—' }}</td>
+<td class="py-3 text-center text-sm text-slate-600">{{ item.qty }}</td>
+<td class="py-3 text-right text-sm text-slate-600">{{ fmt(item.price) }}</td>
+<td class="py-3 text-right text-sm font-semibold text-slate-800">{{ fmt(item.qty*item.price) }}</td>
+</tr>
+</tbody>
+</table>
+<div class="flex justify-end mb-6">
+<div class="w-64 space-y-1">
+<div class="flex justify-between text-sm"><span>{{ t('subtotal') }}</span><span>{{ fmt(subtotal) }}</span></div>
+<div v-if="inv.tax>0" class="flex justify-between text-sm"><span>{{ t('tax') }} ({{ inv.tax }}%)</span><span>{{ fmt(taxAmt) }}</span></div>
+<div v-if="inv.disc>0" class="flex justify-between text-sm text-green-600"><span>{{ t('discount') }} ({{ inv.disc }}%)</span><span>-{{ fmt(discAmt) }}</span></div>
+<div class="flex justify-between text-lg font-bold pt-2 border-t-2"><span>{{ t('total') }}</span><span class="text-indigo-600">{{ fmt(total) }} {{ currency }}</span></div>
+</div>
+</div>
+<div v-if="inv.notes" class="border-t pt-4 text-sm italic text-slate-500">{{ inv.notes }}</div>
+<div class="mt-8 pt-4 border-t text-center text-xs text-slate-400">{{ t('footer') }}</div>
+</div>
+</div>
+</div>
+</div>
+
+<div v-if="toast" class="toast no-print">{{ toast }}</div>
+
+<footer class="no-print bg-slate-900 text-slate-400 py-8">
+<div class="max-w-6xl mx-auto px-6 text-center">
+<div class="flex items-center justify-center gap-2 mb-3"><div class="w-7 h-7 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold text-xs">IP</div><span class="text-white font-bold">InvoicePro</span></div>
+<p class="text-sm mb-4">{{ t('footer_text') }}</p>
+<div class="flex justify-center gap-4 text-sm flex-wrap">
+<select v-model="currency" class="cur-select text-xs">
+<option v-for="c in currencies" :key="c.code" :value="c.code">{{ c.symbol }} {{ c.code }}</option>
+</select>
+<a href="#support" class="text-slate-400 hover:text-white transition">❤️ {{ t('donate') }}</a>
+<button @click="shareWA" class="text-green-400 hover:text-green-300 transition text-xs">📱 {{ t('share') }}</button>
+</div>
+<p class="text-xs mt-6 text-slate-600">{{ t('copyright') }}</p>
+</div>
+</footer>
+</div>
+
+<script>
+const{createApp}=Vue;
+const PAYPAL_EMAIL=btoa('carlos.valderas8@gmail.com');
+const APP_URL='https://anyclaw.store/claim/gwih45';
+const RANKUP_URL='https://anyclaw.store/claim/9ns22q';
+const LANG={
+es:{
+share:'Compartir',donate:'Donar',hero_title:'Facturas Profesionales en segundos',
+hero_sub:'Generador de facturas online 100% gratis. Sin registro, sin límites. Usado en +30 países.',
+create_btn:'Crear Factura Gratis',no_register:'Sin registro',pdf_download:'PDF descargable',
+unlimited:'Ilimitado',free:'100% gratis',create_invoice:'Crea tu Factura',
+free_tag:'Gratis · Sin registro',from:'De / Emisor',to:'Para / Cliente',
+your_name:'Tu nombre o empresa',client_name:'Nombre del cliente',
+number:'N° Factura',date:'Fecha',due:'Vencimiento',items:'Conceptos',
+add_line:'Añadir línea',item_desc:'Descripción del servicio',
+notes:'Notas',notes_placeholder:'Gracias por su confianza...',
+subtotal:'Subtotal',tax:'IVA',tax_amount:'IVA',discount:'Descuento',
+discount_amount:'Descuento',total:'Total',share_whatsapp:'Compartir en WhatsApp',
+preview:'Vista Previa + PDF',reset:'Reiniciar',
+live_preview:'Vista Previa en Vivo',your_company:'Tu empresa',
+used_worldwide:'Usado por freelancers en +30 países',
+support_title:'¿Te gusta InvoicePro?',
+support_text:'100% gratis. Si te ayuda, puedes apoyar el proyecto.',
+donate_paypal:'Donar con PayPal',invite_friend:'Invita a un amigo',
+invoice:'Factura',bill_to:'Facturar a',
+item_desc_label:'Concepto',qty_label:'Cant',price_label:'Precio',
+total_label:'Total',footer:'Creado con InvoicePro · Generador de facturas gratis',
+footer_text:'Generador de facturas profesionales 100% gratis · +30 países',
+copyright:'© 2026 InvoicePro · Hecho para freelancers del mundo'
+},
+en:{
+share:'Share',donate:'Donate',hero_title:'Professional Invoices in Seconds',
+hero_sub:'Free online invoice generator. No registration, no limits. Used in 30+ countries.',
+create_btn:'Create Invoice Free',no_register:'No sign up',pdf_download:'PDF download',
+unlimited:'Unlimited',free:'100% free',create_invoice:'Create Invoice',
+free_tag:'Free · No sign up',from:'From',to:'Bill To',
+your_name:'Your name or company',client_name:'Client name',
+number:'Invoice #',date:'Date',due:'Due Date',items:'Items',
+add_line:'Add line',item_desc:'Service description',
+notes:'Notes',notes_placeholder:'Thank you for your business...',
+subtotal:'Subtotal',tax:'Tax',tax_amount:'Tax',discount:'Discount',
+discount_amount:'Discount',total:'Total',share_whatsapp:'Share on WhatsApp',
+preview:'Preview + PDF',reset:'Reset',
+live_preview:'Live Preview',your_company:'Your company',
+used_worldwide:'Used by freelancers in 30+ countries',
+support_title:'Like InvoicePro?',
+support_text:'100% free. Support the project if it helps you.',
+donate_paypal:'Donate with PayPal',invite_friend:'Invite a friend',
+invoice:'Invoice',bill_to:'Bill To',
+item_desc_label:'Description',qty_label:'Qty',price_label:'Price',
+total_label:'Total',footer:'Created with InvoicePro · Free invoice generator',
+footer_text:'Free professional invoice generator · 30+ countries',
+copyright:'© 2026 InvoicePro · Made for freelancers worldwide'
+}
+};
+const CURRENCIES={
+USD:{symbol:'$',loc:'en-US'},EUR:{symbol:'€',loc:'es-ES'},
+GBP:{symbol:'£',loc:'en-GB'},BRL:{symbol:'R$',loc:'pt-BR'},
+MXN:{symbol:'MX$',loc:'es-MX'},ARS:{symbol:'AR$',loc:'es-AR'},
+CLP:{symbol:'CLP$',loc:'es-CL'},COP:{symbol:'CO$',loc:'es-CO'},
+PEN:{symbol:'S/',loc:'es-PE'},BOB:{symbol:'Bs',loc:'es-BO'},
+UYU:{symbol:'$U',loc:'es-UY'},PYG:{symbol:'Gs',loc:'es-PY'},
+CAD:{symbol:'CA$',loc:'en-CA'},AUD:{symbol:'A$',loc:'en-AU'},
+JPY:{symbol:'¥',loc:'ja-JP'},CNY:{symbol:'¥',loc:'zh-CN'},
+INR:{symbol:'₹',loc:'en-IN'},RUB:{symbol:'₽',loc:'ru-RU'},
+KRW:{symbol:'₩',loc:'ko-KR'},CHF:{symbol:'Fr',loc:'de-CH'},
+SEK:{symbol:'kr',loc:'sv-SE'},NOK:{symbol:'kr',loc:'nb-NO'},
+DKK:{symbol:'kr',loc:'da-DK'},PLN:{symbol:'zł',loc:'pl-PL'},
+TRY:{symbol:'₺',loc:'tr-TR'},NGN:{symbol:'₦',loc:'en-NG'},
+ZAR:{symbol:'R',loc:'en-ZA'},EGP:{symbol:'E£',loc:'ar-EG'},
+AED:{symbol:'د.إ',loc:'ar-AE'},SAR:{symbol:'﷼',loc:'ar-SA'}
+};
+createApp({
+data(){
+const d=new Date();const td=d.toISOString().split('T')[0];
+const nm=new Date(d.getTime()+30*86400000).toISOString().split('T')[0];
+const userLang=navigator.language||'en';
+return{
+showPreview:false,toast:'',lang:userLang.startsWith('es')?'es':'en',
+currency:'USD',currencies:Object.entries(CURRENCIES).map(([k,v])=>({code:k,...v})),
+inv:{from:{name:'',email:''},to:{name:'',email:''},
+number:'INV-'+Math.floor(Math.random()*9000+1000),
+date:td,dueDate:nm,tax:0,disc:0,
+notes:'',
+items:[{desc:'Service',qty:1,price:0}]}
+}
+},
+computed:{
+subtotal(){return this.inv.items.reduce((s,i)=>s+(i.qty||0)*(i.price||0),0)},
+taxAmt(){return this.subtotal*(this.inv.tax||0)/100},
+discAmt(){return this.subtotal*(this.inv.disc||0)/100},
+total(){return this.subtotal+this.taxAmt-this.discAmt},
+curData(){return CURRENCIES[this.currency]||CURRENCIES.USD},
+paypalLink(){const e=atob(PAYPAL_EMAIL);return 'https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business='+encodeURIComponent(e)+'&item_name=InvoicePro+Support&currency_code='+this.currency}
+},
+methods:{
+t(key){return (LANG[this.lang]||LANG.en)[key]||key},
+fmt(v){
+const c=this.curData;
+try{return new Intl.NumberFormat(c.loc||'en-US',{style:'currency',currency:this.currency,minimumFractionDigits:2}).format(Number(v)||0)}
+catch(e){return c.symbol+(Number(v)||0).toFixed(2)}
+},
+addItem(){this.inv.items.push({desc:'',qty:1,price:0})},
+removeItem(i){if(this.inv.items.length>1)this.inv.items.splice(i,1);else this.toastMsg('Minimum 1 item')},
+scrollTo(id){document.getElementById(id).scrollIntoView({behavior:'smooth'})},
+previewPdf(){if(!this.inv.items.some(i=>i.desc)){this.toastMsg(this.t('add_line'));return}
+this.showPreview=true},
+printInvoice(){if(!this.inv.items.some(i=>i.desc)){this.toastMsg(this.t('add_line'));return}
+this.showPreview=true;setTimeout(()=>window.print(),300)},
+resetAll(){if(!confirm('Reset?'))return;const d=new Date();
+this.inv={from:{name:'',email:''},to:{name:'',email:''},
+number:'INV-'+Math.floor(Math.random()*9000+1000),
+date:d.toISOString().split('T')[0],
+dueDate:new Date(d.getTime()+30*86400000).toISOString().split('T')[0],
+tax:0,disc:0,notes:'',
+items:[{desc:'Service',qty:1,price:0}]}
+this.toastMsg('Reset!')},
+shareWA(){const msg=encodeURIComponent('📄 Create invoices for free: '+APP_URL+'\n\n🚀 Get 12 premium tools: '+RANKUP_URL);window.open('https://wa.me/?text='+msg,'_blank')},
+shareTG(){window.open('https://t.me/share/url?url='+encodeURIComponent(APP_URL)+'&text='+encodeURIComponent('📄 InvoicePro - Free Invoice Generator'),'_blank')},
+shareTW(){const msg=encodeURIComponent('📄 Create professional invoices for FREE: '+APP_URL+'\n🚀 Plus 12 premium tools: '+RANKUP_URL);window.open('https://twitter.com/intent/tweet?text='+msg,'_blank')},
+shareFB(){window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(APP_URL),'_blank')},
+shareNative(){if(navigator.share)navigator.share({title:'InvoicePro',text:'Create invoices for free: '+APP_URL,url:APP_URL}).catch(()=>{});else this.shareWA()},
+toastMsg(m){this.toast=m;setTimeout(()=>this.toast='',3000)}
+}
+}).mount('#app')
+</script>
+</body>
+</html>
